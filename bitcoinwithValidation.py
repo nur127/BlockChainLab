@@ -68,8 +68,22 @@ print(address)
 
 # Step 8: Validate Address
 
-try:
-    base58.b58decode_check(address)
+# Step 8: Validate Address
+
+decoded = base58.b58decode(address)
+
+payload = decoded[:-4]            # Version + Hash160
+received_checksum = decoded[-4:]  # Last 4 bytes
+
+calculated_checksum = sha256(sha256(payload))[:4]
+
+print("\nReceived Checksum:")
+print(received_checksum.hex())
+
+print("\nCalculated Checksum:")
+print(calculated_checksum.hex())
+
+if received_checksum == calculated_checksum:
     print("\nAddress is VALID")
-except ValueError:
+else:
     print("\nAddress is INVALID")
