@@ -68,8 +68,6 @@ print(address)
 
 # Step 8: Validate Address
 
-# Step 8: Validate Address
-
 decoded = base58.b58decode(address)
 
 payload = decoded[:-4]            # Version + Hash160
