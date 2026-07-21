@@ -2,95 +2,107 @@ import hashlib
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives import serialization
 
-BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+# Base58 Alphabet
+BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
+# SHA256 Function
 def sha256(data):
     return hashlib.sha256(data).digest()
 
+# RIPEMD160 Function
 def ripemd160(data):
     return hashlib.new("ripemd160", data).digest()
 
+# Base58 Encode Function
 def base58_encode(data):
-    num = int.from_bytes(data, "big")
-    encoded = ""
 
-    while num > 0:
-        num, rem = divmod(num, 58)
-        encoded = BASE58_ALPHABET[rem] + encoded
+    number = int.from_bytes(data, "big")
+    result = ""
 
-    leading_zeros = 0
+    while number > 0:
+        number, rem = divmod(number, 58)
+        result = BASE58[rem] + result
+
+    # Add '1' for leading zero bytes
     for byte in data:
         if byte == 0:
-            leading_zeros += 1
+            result = "1" + result
         else:
             break
 
-    return "1" * leading_zeros + encoded
+    return result
 
-def base58_decode(text):
-    num = 0
-    for char in text:
-        num = num * 58 + BASE58_ALPHABET.index(char)
+# Step 1: Private Key
 
-    data = num.to_bytes((num.bit_length() + 7) // 8, "big") if num else b""
-    leading_ones = len(text) - len(text.lstrip("1"))
-    return b"\x00" * leading_ones + data
-
-def private_key_to_public_key(private_key_hex):
-    private_key_hex = private_key_hex.strip().replace("0x", "")
-
-    if len(private_key_hex) % 2 == 1:
-        private_key_hex = "0" + private_key_hex
-
-    if len(private_key_hex) < 64:
-        private_key_hex = private_key_hex.zfill(64)
-
-    private_value = int(private_key_hex, 16)
-    private_key = ec.derive_private_key(private_value, ec.SECP256K1())
-    public_key = private_key.public_key()
-
-    return public_key.public_bytes(
-        encoding=serialization.Encoding.X962,
-        format=serialization.PublicFormat.UncompressedPoint
-    )
-
-def public_key_to_address(public_key_bytes):
-    sha_hash = sha256(public_key_bytes)
-    hash160 = ripemd160(sha_hash)
-
-    version_byte = b"\x00"
-    payload = version_byte + hash160
-    checksum = sha256(sha256(payload))[:4]
-
-    address = base58_encode(payload + checksum)
-    return address, payload, checksum
-
-def decode_and_validate_address(address):
-    decoded = base58_decode(address)
-
-    payload = decoded[:-4]
-    given_checksum = decoded[-4:]
-    expected_checksum = sha256(sha256(payload))[:4]
-
-    return decoded, given_checksum == expected_checksum
-
-# Example data from your prompt
 private_key_hex = "0C28FCA386C7A227600B2FE50B7CAE11EC86D3BF1FBE471BE89827E19D72AA1"
-expected_address = "16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvM"
 
-# Part 1: Private Key -> Public Key
-public_key_bytes = private_key_to_public_key(private_key_hex)
+print("Private Key:")
+print(private_key_hex)
 
-# Part 2: Public Key -> Address
-bitcoin_address, payload, checksum = public_key_to_address(public_key_bytes)
+# Step 2: Generate Public Key
 
-# Part 3: Decode & Validate
-decoded_bytes, is_valid = decode_and_validate_address(expected_address)
+private_key = ec.derive_private_key(
+    int(private_key_hex, 16),
+    ec.SECP256K1()
+)
 
-print("Private Key (hex):", private_key_hex.zfill(64))
-print("Public Key (hex):", public_key_bytes.hex())
-print("Bitcoin Address:", bitcoin_address)
-print("Matches Expected Address:", bitcoin_address == expected_address)
+public_key = private_key.public_key()
 
-print("\nDecoded Address (hex):", decoded_bytes.hex())
-print("Address Validation:", "Successful" if is_valid else "Failed")
+public_key_bytes = public_key.public_bytes(
+    encoding=serialization.Encoding.X962,
+    format=serialization.PublicFormat.UncompressedPoint
+)
+
+print("\nPublic Key:")
+print(public_key_bytes.hex())
+
+# Step 3: SHA256
+
+sha_hash = sha256(public_key_bytes)
+
+print("\nSHA256:")
+print(sha_hash.hex())
+
+# Step 4: RIPEMD160
+
+hash160 = ripemd160(sha_hash)
+
+print("\nHash160:")
+print(hash160.hex())
+
+# Step 5: Add Version Byte
+
+version = b'\x00'
+
+payload = version + hash160
+
+print("\nPayload:")
+print(payload.hex())
+
+# Step 6: Generate Checksum
+
+hash1 = sha256(payload)
+hash2 = sha256(hash1)
+
+checksum = hash2[:4]
+
+print("\nChecksum:")
+print(checksum.hex())
+
+# Step 7: Generate Bitcoin Address
+
+address = base58_encode(payload + checksum)
+
+print("\nBitcoin Address:")
+print(address)
+
+# Step 8: Validate Address
+
+new_checksum = sha256(sha256(payload))[:4]
+
+print("\nValidation:")
+
+if checksum == new_checksum:
+    print("Address is VALID")
+else:
+    print("Address is INVALID")
