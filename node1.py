@@ -63,7 +63,8 @@ print(checksum.hex())
 
 # Step 7: Generate Bitcoin Address
 address = base58.b58encode(payload + checksum).decode()
-
+# address = address[:10] + "A" + address[11:]
+# address = address[:-1] + 'b'
 print("\nBitcoin Address:")
 print(address)
 
