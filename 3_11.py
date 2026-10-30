@@ -74,9 +74,9 @@ difficulty = 2
 print("\nMining Genesis Block...")
 
 transactions = [
-    "transaction1",
-    "transaction2",
-    "transaction3"
+    "Alice pays Bob 5 BTC",
+    "Bob pays Charlie 3 BTC",
+    "Charlie pays David 2 BTC"
 ]
 
 previous_block_hash = "0000000000000000000000000000000000000000000000000000000000000000"
@@ -96,9 +96,9 @@ block.mine_block(difficulty)
 print("\nMining Block 1...")
 
 transactions = [
-    "transaction4",
-    "transaction5",
-    "transaction6"
+    "Alice pays Bob 10 BTC",
+    "Eve pays Charlie 50 BTC",
+    "David pays Eve 20 BTC"
 ]
 
 previous_block_hash = block.hash
@@ -118,9 +118,9 @@ block.mine_block(difficulty)
 print("\nMining Block 2...")
 
 transactions = [
-    "transaction7",
-    "transaction8",
-    "transaction9"
+     "Alice pays Bob 15 BTC",
+    "Bob pays Charlie 7 BTC",
+    "Charlie pays David 3 BTC"
 ]
 
 previous_block_hash = block.hash

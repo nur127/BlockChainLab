@@ -13,6 +13,7 @@ print("Property 1: Deterministic")
 msg = "Hello Blockchain"
 
 hash1 = sha256(msg)
+
 hash2 = sha256(msg)
 
 print("Message :", msg)
@@ -29,6 +30,7 @@ if hash1 == hash2:
 print("Property 2: Avalanche Effect")
 
 msg1 = "Hello Blockchain"
+
 msg2 = "Hello blockchain"   # Changed only one letter (B → b)
 
 print("Message 1 :", msg1)
@@ -48,6 +50,7 @@ print("\nResult : A tiny change completely changes the hash.\n")
 print("Property 3: Fixed Length")
 
 short = "Hi"
+
 long = "This is a very long blockchain message for testing SHA256"
 
 hash_short = sha256(short)

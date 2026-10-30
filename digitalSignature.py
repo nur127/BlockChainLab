@@ -4,7 +4,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.exceptions import InvalidSignature
 
 message = b"Hello Blockchain"
-
+# message = message.encode('utf-8')
 # Hash the message
 message_hash = hashlib.sha256(message).hexdigest()
 print("Message:", message.decode())
