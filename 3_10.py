@@ -77,7 +77,7 @@
 from bitcoinlib.transactions import Transaction
 from bitcoinlib.keys import Key
 
-# Step 1: Generate keys
+# Step 1: Generate keys 
 private_key = Key()
 receiver_key = Key()
 
@@ -116,13 +116,13 @@ print("Output Added Successfully!")
 
 
 # Step 5: Set SIGHASH flag
-SIGHASH_ALL_ANYONECANPAY = 0x81
+SIGHASH_ALL = 0x01
 
 # Step 6: Sign the transaction
 tx.sign(
     keys=private_key,
     index_n=0,
-    hash_type=SIGHASH_ALL_ANYONECANPAY
+    hash_type=SIGHASH_ALL
 )
 
 print("\nTransaction Signed Successfully!")

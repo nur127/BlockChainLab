@@ -1,10 +1,6 @@
 import hashlib
 
 
-# ==========================================
-# Block
-# ==========================================
-
 class Block:
 
     def __init__(self, data, previous_hash):
@@ -27,10 +23,7 @@ class Block:
 
         return sha.hexdigest()
 
-
-# ==========================================
 # Blockchain
-# ==========================================
 
 class Blockchain:
 
@@ -58,7 +51,6 @@ class Blockchain:
         # Add block to blockchain
         self.chain.append(new_block)
 
-
     # Validate blockchain
     def validate_chain(self):
 
@@ -73,7 +65,6 @@ class Blockchain:
                 print("Invalid hash for block", i)
 
                 return False
-
 
             # Check connection with previous block
             if current_block.previous_hash != previous_block.hash:
@@ -175,3 +166,121 @@ blockchain.validate_chain()
 print("\nChecking 51% Attack:")
 
 blockchain.check_for_51_percent_attack()
+
+
+
+
+
+import hashlib
+
+
+# Block class
+class Block:
+
+    def __init__(self, data, previous_hash, miner, power):
+        self.data = data
+        self.previous_hash = previous_hash
+        self.miner = miner
+        self.power = power
+
+        self.hash = self.calculate_hash()
+
+    # Calculate SHA-256 hash
+    def calculate_hash(self):
+        text = self.data + self.previous_hash
+        return hashlib.sha256(text.encode()).hexdigest()
+
+
+# Blockchain class
+class Blockchain:
+
+    def __init__(self):
+        self.chain = []
+
+        # Create Genesis Block
+        genesis = Block("Genesis Block", "0", "Network", 0)
+        self.chain.append(genesis)
+
+    # Add new block
+    def add_block(self, data, miner, power):
+
+        previous_hash = self.chain[-1].hash
+
+        new_block = Block(data, previous_hash, miner, power)
+
+        self.chain.append(new_block)
+
+    # Validate blockchain
+    def validate_chain(self):
+
+        for i in range(1, len(self.chain)):
+
+            current = self.chain[i]
+            previous = self.chain[i - 1]
+
+            if current.hash != current.calculate_hash():
+                print("Invalid Hash!")
+                return False
+
+            if current.previous_hash != previous.hash:
+                print("Invalid Previous Hash!")
+                return False
+
+        print("Blockchain is valid")
+        return True
+
+    # Check 51% attack
+    def check_attack(self):
+
+        total_power = 0
+        attacker_power = 0
+
+        for block in self.chain:
+
+            total_power += block.power
+
+            if block.miner == "Attacker":
+                attacker_power += block.power
+
+        percentage = (attacker_power / total_power) * 100
+
+        print("Attacker Mining Power:", round(percentage, 2), "%")
+
+        if percentage > 51:
+            print("51% Attack Detected!")
+        else:
+            print("No 51% Attack Detected!")
+
+
+# Main program
+blockchain = Blockchain()
+
+# Add blocks
+blockchain.add_block("Alice pays Bob 5 BTC", "Attacker", 20)
+
+blockchain.add_block("Attacker changes transaction", "Attacker", 60)
+
+blockchain.add_block("Bob pays Charlie 3 BTC", "Honest Miners", 70)
+
+
+# Display blockchain
+print("\nBLOCKCHAIN")
+
+for i, block in enumerate(blockchain.chain):
+
+    print("\nBlock:", i)
+    print("Data:", block.data)
+    print("Miner:", block.miner)
+    print("Mining Power:", block.power, "%")
+    print("Previous Hash:", block.previous_hash)
+    print("Hash:", block.hash)
+
+
+# Validate blockchain
+print("\nBLOCKCHAIN VALIDATION")
+blockchain.validate_chain()
+
+
+# Detect 51% attack
+print("\n51% ATTACK CHECK")
+blockchain.check_attack()
